@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>QARSHI CITY — Sklad Boshqaruv Tizimi</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#08111f; --panel:rgba(19,31,49,.72); --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.15);
+  --text:#edf4ff; --muted:#91a2b9; --amber:#f4b544; --cyan:#52d5e8; --green:#4ed6a0; --red:#ff6b78;
+  --radius:18px; --shadow:0 22px 70px rgba(0,0,0,.34); --blur:blur(18px); --sidebar:260px;
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);background:radial-gradient(circle at 12% 8%,rgba(28,111,143,.22),transparent 28%),radial-gradient(circle at 86% 82%,rgba(160,105,28,.17),transparent 28%),linear-gradient(135deg,#07101d,#101a2a 55%,#0a1321);overflow-x:hidden}
+button,input,select,textarea{font:inherit} button{cursor:pointer}
+.hidden{display:none!important} .muted{color:var(--muted)} .small{font-size:12px} .tiny{font-size:11px}
+.text-amber{color:var(--amber)} .text-cyan{color:var(--cyan)} .text-green{color:var(--green)} .text-red{color:var(--red)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--line2);border-radius:99px;font-size:11px;color:var(--muted);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+.btn{border:1px solid var(--line2);border-radius:11px;padding:10px 14px;background:rgba(255,255,255,.055);color:var(--text);font-weight:650;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.11)}
+.btn.primary{background:linear-gradient(135deg,#eaa72e,#c77a16);color:#17120a;border-color:transparent}
+.btn.cyan{background:rgba(49,191,211,.16);border-color:rgba(82,213,232,.32);color:#9cf1fb}
+.btn.danger{background:rgba(255,107,120,.12);border-color:rgba(255,107,120,.3);color:#ff9aa4}
+.btn.success{background:rgba(78,214,160,.12);border-color:rgba(78,214,160,.3);color:#8ef0c4}
+.btn.sm{padding:7px 10px;font-size:12px;border-radius:9px} .btn.icon{width:38px;height:38px;padding:0}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0} .field label{font-size:12px;color:#aab9cc;font-weight:650}
+.control{width:100%;min-height:42px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(3,10,20,.38);color:var(--text)}
+select.control option{background:#132137;color:#fff} textarea.control{resize:vertical;min-height:80px}
+.grid{display:grid;gap:16px} .grid.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);backdrop-filter:var(--blur);box-shadow:var(--shadow)} .card.pad{padding:18px}
+.kpi{padding:19px;min-height:132px;cursor:pointer;transition:.25s} .kpi:hover{transform:translateY(-4px)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center} .kpi-value{font-size:30px;font-weight:800;margin-top:13px}
+.sidebar{position:fixed;z-index:30;left:0;top:0;bottom:0;width:var(--sidebar);padding:20px 14px;background:rgba(8,17,30,.78);border-right:1px solid var(--line);backdrop-filter:blur(22px);display:flex;flex-direction:column;transition:transform .28s}
+.brand{display:flex;align-items:center;gap:11px;padding:7px 9px 23px}
+.brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#f7bd4d,#a96113);color:#171006;font-weight:950;font-size:18px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;margin:2px 0;color:#a9b8ca;background:transparent;border:1px solid transparent;border-radius:11px;text-align:left;font-weight:650;font-size:13px}
+.nav-btn.active{background:linear-gradient(100deg,rgba(244,181,68,.17),rgba(82,213,232,.07));border-color:rgba(244,181,68,.18);color:#fff}
+.sidebar-bottom{margin-top:auto} .profile{display:flex;align-items:center;gap:10px;padding:12px;border-radius:13px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#365e80,#182b43);font-size:13px;font-weight:800}
+.main{margin-left:var(--sidebar);min-height:100vh;padding:24px 28px 50px;max-width:1800px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.clock{font-size:12px;color:var(--muted);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035)}
+.section{display:none} .section.active{display:block}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:4px 0 18px;flex-wrap:wrap}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center} .toolbar .control{min-width:145px;width:auto}
+.dashboard-lower{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:17px}
+.action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.quick-action{padding:15px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.035);text-align:left;color:var(--text)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:12px 13px;text-align:left;border-bottom:1px solid rgba(255,255,255,.055);font-size:12px}
+.material-cell{display:flex;align-items:center;gap:10px} .thumb{width:42px;height:42px;border-radius:10px;object-fit:cover;background:#18263a;border:1px solid var(--line);display:grid;place-items:center}
+.mini-stat{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px} .mini-stat:last-child{border:0}
+.chart-box{height:220px} canvas{width:100%;height:100%}
+.login-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#071321,#101d2c 48%,#080e19)}
+.login-card{width:min(420px,100%);padding:34px;border-radius:24px;background:rgba(17,29,47,.88);border:1px solid rgba(255,255,255,.15)}
+.login-logo{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#f7bd4d,#a96113);color:#171006;font-size:24px;font-weight:950;margin-bottom:22px}
+.login-error{color:#ff9aa4;font-size:12px;min-height:18px;margin:2px 0 12px}
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(2,7,14,.62);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.modal{width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:20px;background:rgba(16,28,45,.96);border:1px solid var(--line2)}
+.modal-head,.modal-foot{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)} .modal-foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end;gap:8px}
+.modal-body{padding:20px} .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .form-grid .full{grid-column:1/-1}
+.toast-area{position:fixed;right:20px;top:18px;z-index:120;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100vw - 40px))}
+.toast{padding:13px 15px;border-radius:13px;background:rgba(20,34,52,.94);border:1px solid var(--line2);font-size:12px}
+.badge{display:inline-flex;padding:4px 8px;border-radius:7px;font-size:10px;font-weight:800} .badge.low{background:rgba(255,107,120,.13);color:#ff9aa4} .badge.ok{background:rgba(78,214,160,.13);color:#82e9bd}
+.history-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0} .history-kpi{padding:13px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.mobile-menu{display:none}
+@media(max-width:1100px){.grid.kpis{grid-template-columns:repeat(2,1fr)}.dashboard-lower{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{transform:translateX(-105%)}.sidebar.mobile-open{transform:translateX(0)}.main{margin-left:0;padding:16px}.mobile-menu{display:inline-flex}.clock{display:none}.form-grid,.action-grid,.history-kpis{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">QC</div>
+    <h1 style="margin:0 0 18px">QARSHI CITY</h1>
+    <form id="loginForm">
+      <div class="field" style="margin-bottom:14px"><label for="loginUser">LOGIN</label><input class="control" id="loginUser" autocomplete="username"></div>
+      <div class="field" style="margin-bottom:14px"><label for="loginPass">PAROL</label><input class="control" id="loginPass" type="password" autocomplete="current-password"></div>
+      <div class="login-error" id="loginError"></div>
+      <button class="btn primary" style="width:100%;height:45px" type="submit">Tizimga kirish →</button>
+    </form>
+  </div>
+</div>
+
+<div class="app-shell hidden" id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">QC</div><div><div style="font-size:14px;font-weight:850">QARSHI CITY</div><div class="tiny muted">SKLAD BOSHQARUV TIZIMI</div></div></div>
+    <button class="nav-btn active" data-page="dashboard">▦ Bosh sahifa</button>
+    <button class="nav-btn" data-page="inventory">▤ Baza / Qoldiq</button>
+    <button class="nav-btn" data-page="incoming">↙ Kirim</button>
+    <button class="nav-btn" data-page="outgoing">↗ Chiqim</button>
+    <button class="nav-btn" data-page="history">◷ Tarix / Istoriya</button>
+    <button class="nav-btn" data-page="audit">⌁ Audit log</button>
+    <button class="nav-btn" data-page="backup">⇅ Zaxira / Hisobot</button>
+    <div class="sidebar-bottom">
+      <button class="btn success" id="saveExcelBtn" style="width:100%;margin-bottom:10px">📊 Excelga saqlash</button>
+      <div class="tiny muted" id="lastExcelInfo" style="text-align:center;margin-bottom:10px">Oxirgi Excel: hali yo‘q</div>
+      <div class="profile"><div class="avatar">AD</div><div style="flex:1"><div style="font-size:12px;font-weight:800">Administrator</div><div class="tiny muted">Boshqaruv huquqi</div></div><span class="dot"></span></div>
+      <button class="nav-btn" id="logoutBtn" style="margin-top:9px;color:#ff9aa4">⇥ Tizimdan chiqish</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:11px">
+        <button class="btn icon mobile-menu" id="mobileMenu">☰</button>
+        <div><h1 id="pageTitle" style="margin:0;font-size:24px">Bosh sahifa</h1><p id="pageSubtitle" class="small muted" style="margin:4px 0 0">QARSHI CITY qurilish obyekti ombor nazorati</p></div>
+      </div>
+      <div class="top-actions">
+        <div class="pill" id="syncBadge">Sync kutilmoqda</div>
+        <div class="clock" id="liveClock">--:--:--</div>
+        <button class="btn sm" id="headerBackup">⇩ Backup</button>
+        <button class="btn primary sm" id="headerIncoming">＋ Kirim</button>
+      </div>
+    </header>
+
+    <section class="section active" id="page-dashboard">
+      <div class="grid kpis">
+        <article class="card kpi" data-kpi="low"><div class="kpi-top"><span class="small muted">Kam qolgan materiallar</span><span>⚠️</span></div><div class="kpi-value" id="kpiLow">0</div></article>
+        <article class="card kpi" data-kpi="all"><div class="kpi-top"><span class="small muted">Materiallar (Jami baza)</span><span>▤</span></div><div class="kpi-value" id="kpiAll">0</div></article>
+        <article class="card kpi" data-kpi="in"><div class="kpi-top"><span class="small muted">Bugungi kirim</span><span>↙</span></div><div class="kpi-value" id="kpiIn">0</div></article>
+        <article class="card kpi" data-kpi="out"><div class="kpi-top"><span class="small muted">Bugungi chiqim</span><span>↗</span></div><div class="kpi-value" id="kpiOut">0</div></article>
+      </div>
+      <div class="dashboard-lower">
+        <div class="card pad"><h3 style="margin:0 0 12px">Oxirgi amallar</h3><div id="recentActions"></div></div>
+        <div class="card pad">
+          <h3 style="margin:0 0 12px">Tezkor amallar</h3>
+          <div class="action-grid">
+            <button class="quick-action" data-action="incoming"><span class="text-green">↙</span><strong>Yangi kirim</strong></button>
+            <button class="quick-action" data-action="outgoing"><span class="text-amber">↗</span><strong>Yangi chiqim</strong></button>
+            <button class="quick-action" data-action="material"><span class="text-cyan">＋</span><strong>Yangi material</strong></button>
+          </div>
+          <div style="margin-top:16px">
+            <div class="mini-stat"><span class="muted">Kutilayotgan yuklar</span><strong id="pendingTotal">0</strong></div>
+            <div class="mini-stat"><span class="muted">Jami birlikdagi qoldiq</span><strong id="totalStock">0</strong></div>
+            <div class="mini-stat"><span class="muted">Kategoriyalar</span><strong id="categoryTotal">0</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="page-inventory">
+      <div class="section-head"><div><h2 style="margin:0">Materiallar bazasi</h2></div><button class="btn primary" id="addMaterialBtn">＋ Yangi material</button></div>
+      <div class="card pad">
+        <div class="toolbar" style="margin-bottom:14px">
+          <input class="control" id="inventorySearch" placeholder="Material qidirish..." style="flex:1;min-width:190px">
+          <select class="control" id="categoryFilter"><option value="">Barcha kategoriyalar</option></select>
+          <select class="control" id="stockFilter"><option value="all">Barchasi</option><option value="low">Kam qolgan</option><option value="healthy">Yetarli</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Material</th><th>Qoldiq</th><th>Minimal</th><th>Kutilayotgan</th><th>Holat</th><th>Amallar</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-incoming">
+      <div class="card pad" style="max-width:860px">
+        <h2 style="margin:0 0 14px">Material kirimi</h2>
+        <form id="incomingForm" class="form-grid">
+          <div class="field"><label>Material *</label><select class="control" name="materialId" id="inMaterial" required></select></div>
+          <div class="field"><label>Miqdor (harf/birlik bilan ham) *</label><input class="control" name="qty" type="text" required placeholder="Masalan: 50 qop"></div>
+          <div class="field"><label>Kimdan keldi</label><input class="control" name="person"></div>
+          <div class="field"><label>Nakladnoy</label><input class="control" name="document"></div>
+          <div class="field"><label>Sana</label><input class="control" name="date" type="datetime-local" id="inDate"></div>
+          <div class="field"><label>Izoh</label><input class="control" name="note"></div>
+          <div class="field full"><button class="btn success" type="submit">↙ Kirimni saqlash</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="page-outgoing">
+      <div class="card pad" style="max-width:860px">
+        <h2 style="margin:0 0 14px">Material chiqimi</h2>
+        <form id="outgoingForm" class="form-grid">
+          <div class="field"><label>Material *</label><select class="control" name="materialId" id="outMaterial" required></select><div class="tiny muted" id="outStockHint">Qoldiq: —</div></div>
+          <div class="field"><label>Miqdor (harf/birlik bilan ham) *</label><input class="control" name="qty" id="outQty" type="text" required placeholder="Masalan: 12 kg"></div>
+          <div class="field"><label>Kim oldi *</label><input class="control" name="person" required></div>
+          <div class="field"><label>Blok / etaj</label><input class="control" name="location"></div>
+          <div class="field"><label>Sana</label><input class="control" name="date" type="datetime-local" id="outDate"></div>
+          <div class="field"><label>Izoh</label><input class="control" name="note"></div>
+          <div class="field full"><button class="btn primary" type="submit">↗ Chiqimni saqlash</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="page-history">
+      <div class="section-head"><h2 style="margin:0">Tarix / Istoriya</h2><button class="btn" id="historyCsv">CSV eksport</button></div>
+      <div class="card pad">
+        <div class="toolbar">
+          <select class="control" id="historyRange"><option value="day">1 kunlik</option><option value="week">1 haftalik</option><option value="month">1 oylik</option><option value="year">1 yillik</option><option value="all" selected>Barchasi</option></select>
+          <select class="control" id="historyType"><option value="">Barcha amallar</option><option value="in">Kirim</option><option value="out">Chiqim</option></select>
+        </div>
+        <div class="history-kpis">
+          <div class="history-kpi"><span class="tiny muted">Jami kirim</span><strong class="text-green" id="histIn">0</strong></div>
+          <div class="history-kpi"><span class="tiny muted">Jami chiqim</span><strong class="text-amber" id="histOut">0</strong></div>
+          <div class="history-kpi"><span class="tiny muted">Amallar soni</span><strong id="histCount">0</strong></div>
+        </div>
+        <div class="chart-box"><canvas id="historyChart"></canvas></div>
+        <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Sana</th><th>Amal</th><th>Material</th><th>Miqdor</th><th>Mas'ul</th><th>Joy</th><th>Oldin → Keyin</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-audit">
+      <div class="section-head"><h2 style="margin:0">Audit log</h2><button class="btn danger" id="clearAudit">Tozalash</button></div>
+      <div class="card pad"><div class="table-wrap"><table><thead><tr><th>Sana</th><th>Foydalanuvchi</th><th>Harakat</th><th>Tafsilot</th></tr></thead><tbody id="auditBody"></tbody></table></div></div>
+    </section>
+
+    <section class="section" id="page-backup">
+      <div class="card pad">
+        <h2 style="margin:0 0 12px">Zaxira va hisobot</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn success" id="backupExcelBtn">📊 Excelga saqlash</button>
+          <button class="btn primary" id="exportJson">JSON yuklab olish</button>
+          <button class="btn" id="exportCsv">Materiallar CSV</button>
+          <button class="btn" id="printReport">Chop etish</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="modalOverlay"><div class="modal"><div class="modal-head"><h3 id="modalTitle" style="margin:0">Oyna</h3><button class="btn icon sm" id="modalClose">✕</button></div><div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div></div>
+<div class="toast-area" id="toastArea"></div>
+
+<script>
+"use strict";
+const FIREBASE_DB_URL = "https://qarshicity-f75be-default-rtdb.firebaseio.com";
+const DB_NAME = "QarshiCityWarehouseDB";
+let db = null, lastSyncTs = 0, syncTimer = null, editingId = null;
+const state = { materials: [], transactions: [], audit: [] };
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmtQty = v => Number(v || 0).toLocaleString("uz-UZ", { maximumFractionDigits: 3 });
+const fmtDate = v => v ? new Date(v).toLocaleString("uz-UZ") : "—";
+const dateKey = v => new Date(v).toLocaleDateString("en-CA");
+
+function parseQty(val) {
+  if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+  const m = String(val ?? "").trim().replace(",", ".").match(/([+-]?\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : 0;
+}
+
+function toast(msg, type="info") {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.style.borderLeft = `3px solid ${type==="success"?"#4ed6a0":type==="error"?"#ff6b78":"#52d5e8"}`;
+  el.textContent = msg;
+  $("#toastArea").append(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function setSyncBadge(text, ok=true) {
+  const el = $("#syncBadge");
+  el.textContent = text;
+  el.style.color = ok ? "#8ef0c4" : "#ff9aa4";
+}
+
+function xmlEsc(v) {
+  return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function buildExcelWorkbookXML() {
+  const sheetRows = (name, headers, rows) => {
+    const hXml = `<Row>${headers.map(h => `<Cell><Data ss:Type="String">${xmlEsc(h)}</Data></Cell>`).join("")}</Row>`;
+    const rXml = rows.map(r => `<Row>${r.map(v => {
+      const isNum = typeof v === "number" && Number.isFinite(v);
+      return `<Cell><Data ss:Type="${isNum ? "Number" : "String"}">${xmlEsc(v)}</Data></Cell>`;
+    }).join("")}</Row>`).join("");
+    return `<Worksheet ss:Name="${xmlEsc(name)}"><Table>${hXml}${rXml}</Table></Worksheet>`;
+  };
+  const invRows = state.materials.map(m => [m.id, m.name, m.category, m.unit, parseQty(m.stock), parseQty(m.min), parseQty(m.pendingQty), m.updated || ""]);
+  const histRows = state.transactions.map(t => [fmtDate(t.date), t.type === "in" ? "Kirim" : "Chiqim", t.materialName, parseQty(t.qty), t.person || "", t.location || "", parseQty(t.before), parseQty(t.after)]);
+  const auditRows = state.audit.map(a => [fmtDate(a.date), a.user || "Administrator", a.action, a.detail]);
+  return `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  ${sheetRows("Qoldiq", ["ID","Material","Kategoriya","Birlik","Qoldiq","Minimal","Kutilayotgan","Yangilangan"], invRows)}
+  ${sheetRows("Tarix", ["Sana","Amal","Material","Miqdor","Mas'ul","Joy","Oldin","Keyin"], histRows)}
+  ${sheetRows("Audit", ["Sana","Foydalanuvchi","Harakat","Tafsilot"], auditRows)}
+</Workbook>`;
+}
+
+function saveExcelAlways() {
+  const xml = buildExcelWorkbookXML();
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+  const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `qarshi-city-sklad-${stamp}.xls`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  const info = { savedAt: new Date().toISOString(), materials: state.materials.length, transactions: state.transactions.length };
+  localStorage.setItem("qc_last_excel", JSON.stringify(info));
+  localStorage.setItem("qc_excel_snapshot", xml.slice(0, 250000));
+  renderLastExcelInfo();
+  toast("Excel fayl eng yangi holatda saqlandi.", "success");
+}
+
+function renderLastExcelInfo() {
+  try {
+    const raw = localStorage.getItem("qc_last_excel");
+    if (!raw) return;
+    const info = JSON.parse(raw);
+    $("#lastExcelInfo").textContent = `Oxirgi Excel: ${fmtDate(info.savedAt)} (${info.materials} mat / ${info.transactions} tx)`;
+  } catch {}
+}
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      ["materials", "transactions", "audit"].forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: "id" }); });
+    };
+    req.onsuccess = () => { db = req.result; res(db); };
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function replaceAllIDB(payload) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(["materials", "transactions", "audit"], "readwrite");
+    ["materials", "transactions", "audit"].forEach(name => {
+      const st = tx.objectStore(name);
+      st.clear();
+      (payload[name] || []).forEach(row => st.put(row));
+    });
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+function getAllIDB(name) {
+  return new Promise((res, rej) => {
+    const req = db.transaction(name, "readonly").objectStore(name).getAll();
+    req.onsuccess = () => res(req.result || []);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function cloudPush() {
+  const payload = { updatedAt: Date.now(), materials: state.materials, transactions: state.transactions, audit: state.audit };
+  try {
+    const r = await fetch(`${FIREBASE_DB_URL}/sklad.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (r.ok) { lastSyncTs = payload.updatedAt; setSyncBadge("Online Sync · Jamoa", true); }
+    else setSyncBadge("Sync xatosi", false);
+  } catch { setSyncBadge("Offline", false); }
+}
+
+async function cloudPull(force=false) {
+  try {
+    const r = await fetch(`${FIREBASE_DB_URL}/sklad.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) return;
+    const remote = await r.json();
+    if (!remote || !Array.isArray(remote.materials)) return;
+    const rTs = Number(remote.updatedAt || 0);
+    if (force || (rTs && rTs > lastSyncTs)) {
+      lastSyncTs = rTs || Date.now();
+      await replaceAllIDB({ materials: remote.materials, transactions: remote.transactions || [], audit: remote.audit || [] });
+      await refreshData(false);
+      if (!force) toast("Baza jamoadosh o'zgartirishiga yangilandi.", "info");
+    }
+    setSyncBadge("Online Sync · Jamoa", true);
+  } catch { setSyncBadge("Offline", false); }
+}
+
+async function refreshData(push=true) {
+  state.materials = await getAllIDB("materials");
+  state.transactions = (await getAllIDB("transactions")).sort((a,b) => new Date(b.date) - new Date(a.date));
+  state.audit = (await getAllIDB("audit")).sort((a,b) => new Date(b.date) - new Date(a.date));
+  renderAll();
+  if (push && lastSyncTs) await cloudPush();
+}
+
+function renderAll() {
+  const low = state.materials.filter(m => parseQty(m.stock) < parseQty(m.min));
+  const today = dateKey(new Date());
+  const tIn = state.transactions.filter(t => t.type==="in" && dateKey(t.date)===today).reduce((s,t)=>s+parseQty(t.qty),0);
+  const tOut = state.transactions.filter(t => t.type==="out" && dateKey(t.date)===today).reduce((s,t)=>s+parseQty(t.qty),0);
+  $("#kpiLow").textContent = low.length;
+  $("#kpiAll").textContent = state.materials.length;
+  $("#kpiIn").textContent = fmtQty(tIn);
+  $("#kpiOut").textContent = fmtQty(tOut);
+  $("#pendingTotal").textContent = fmtQty(state.materials.reduce((s,m)=>s+parseQty(m.pendingQty),0));
+  $("#totalStock").textContent = fmtQty(state.materials.reduce((s,m)=>s+parseQty(m.stock),0));
+  $("#categoryTotal").textContent = new Set(state.materials.map(m=>m.category)).size;
+  $("#recentActions").innerHTML = state.transactions.slice(0,7).map(t => `<div class="mini-stat"><div><strong>${esc(t.materialName)}</strong><div class="tiny muted">${fmtDate(t.date)} · ${esc(t.person||"—")}</div></div><strong class="${t.type==="in"?"text-green":"text-amber"}">${t.type==="in"?"+":"−"}${fmtQty(t.qty)}</strong></div>`).join("") || `<div class="muted small">Amallar yo'q</div>`;
+
+  const opts = state.materials.map(m => `<option value="${m.id}">${esc(m.name)} (${fmtQty(m.stock)} ${esc(m.unit)})</option>`).join("");
+  $("#inMaterial").innerHTML = opts; $("#outMaterial").innerHTML = opts;
+  const cats = [...new Set(state.materials.map(m=>m.category).filter(Boolean))];
+  $("#categoryFilter").innerHTML = `<option value="">Barcha kategoriyalar</option>` + cats.map(c=>`<option>${esc(c)}</option>`).join("");
+
+  const q = $("#inventorySearch").value.trim().toLowerCase();
+  const cf = $("#categoryFilter").value;
+  const sf = $("#stockFilter").value;
+  const rows = state.materials.filter(m => (!q || m.name.toLowerCase().includes(q)) && (!cf || m.category===cf) && (sf==="all" || (sf==="low" && parseQty(m.stock)<parseQty(m.min)) || (sf==="healthy" && parseQty(m.stock)>=parseQty(m.min))));
+  $("#inventoryBody").innerHTML = rows.map(m => {
+    const isL = parseQty(m.stock) < parseQty(m.min);
+    return `<tr><td><div class="material-cell"><div class="thumb">📦</div><div><strong>${esc(m.name)}</strong><div class="tiny muted">${esc(m.category)} · ${esc(m.unit)}</div></div></div></td><td><strong>${fmtQty(m.stock)}</strong></td><td>${fmtQty(m.min)}</td><td>${fmtQty(m.pendingQty)}</td><td><span class="badge ${isL?"low":"ok"}">${isL?"Kam":"Yetarli"}</span></td><td><button class="btn sm" onclick="editMat('${m.id}')">✎</button> <button class="btn sm danger" onclick="delMat('${m.id}')">×</button></td></tr>`;
+  }).join("");
+
+  const histType = $("#historyType").value;
+  const hList = state.transactions.filter(t => !histType || t.type===histType);
+  $("#histIn").textContent = fmtQty(hList.filter(t=>t.type==="in").reduce((s,t)=>s+parseQty(t.qty),0));
+  $("#histOut").textContent = fmtQty(hList.filter(t=>t.type==="out").reduce((s,t)=>s+parseQty(t.qty),0));
+  $("#histCount").textContent = hList.length;
+  $("#historyBody").innerHTML = hList.map(t => `<tr><td>${fmtDate(t.date)}</td><td>${t.type==="in"?"Kirim":"Chiqim"}</td><td>${esc(t.materialName)}</td><td>${fmtQty(t.qty)}</td><td>${esc(t.person||"—")}</td><td>${esc(t.location||"—")}</td><td>${fmtQty(t.before)} → ${fmtQty(t.after)}</td></tr>`).join("");
+  $("#auditBody").innerHTML = state.audit.map(a => `<tr><td>${fmtDate(a.date)}</td><td>${esc(a.user)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("");
+}
+
+function openModal(title, html, onSave) {
+  $("#modalTitle").textContent = title; $("#modalBody").innerHTML = html; $("#modalFoot").innerHTML = "";
+  const b = document.createElement("button"); b.className = "btn primary"; b.textContent = "Saqlash"; b.onclick = onSave;
+  $("#modalFoot").append(b); $("#modalOverlay").classList.add("show");
+}
+$("#modalClose").onclick = () => $("#modalOverlay").classList.remove("show");
+
+window.editMat = id => {
+  const m = state.materials.find(x => x.id===id) || {};
+  editingId = m.id || null;
+  openModal(m.id ? "Materialni tahrirlash" : "Yangi material", `<form id="mForm" class="form-grid"><div class="field"><label>Nomi</label><input class="control" name="name" required value="${esc(m.name||"")}"></div><div class="field"><label>Kategoriya</label><input class="control" name="category" required value="${esc(m.category||"Qurilish")}"></div><div class="field"><label>Birlik</label><input class="control" name="unit" required value="${esc(m.unit||"qop")}"></div><div class="field"><label>Qoldiq</label><input class="control" name="stock" type="text" required value="${m.stock||0}"></div><div class="field"><label>Minimal</label><input class="control" name="min" type="text" required value="${m.min||0}"></div><div class="field"><label>Kutilayotgan</label><input class="control" name="pendingQty" type="text" value="${m.pendingQty||0}"></div></form>`, async () => {
+    const f = $("#mForm"); if (!f.reportValidity()) return;
+    const d = Object.fromEntries(new FormData(f).entries());
+    const mat = { id: editingId || uid(), name: d.name.trim(), category: d.category.trim(), unit: d.unit.trim(), stock: parseQty(d.stock), min: parseQty(d.min), pendingQty: parseQty(d.pendingQty), updated: new Date().toISOString() };
+    const idx = state.materials.findIndex(x => x.id===mat.id);
+    if (idx>=0) state.materials[idx] = mat; else state.materials.push(mat);
+    state.audit.unshift({ id: uid(), date: new Date().toISOString(), user: "Administrator", action: editingId?"edit":"add", detail: mat.name });
+    await replaceAllIDB(state); $("#modalOverlay").classList.remove("show"); await refreshData(); toast("Saqlandi", "success");
+  });
+};
+
+window.delMat = async id => {
+  state.materials = state.materials.filter(x => x.id!==id);
+  state.audit.unshift({ id: uid(), date: new Date().toISOString(), user: "Administrator", action: "delete", detail: id });
+  await replaceAllIDB(state); await refreshData(); toast("O'chirildi", "success");
+};
+
+async function handleTx(type, form) {
+  const d = Object.fromEntries(new FormData(form).entries());
+  const mat = state.materials.find(x => x.id===d.materialId);
+  if (!mat) return toast("Material topilmadi", "error");
+  const qty = parseQty(d.qty);
+  if (qty <= 0) return toast("Miqdor 0 dan katta bo'lsin", "error");
+  const before = parseQty(mat.stock);
+  const after = type==="in" ? before+qty : before-qty;
+  if (after < 0) return toast("Qoldiq yetarli emas", "error");
+  mat.stock = after;
+  state.transactions.unshift({ id: uid(), type, materialId: mat.id, materialName: mat.name, qty, person: d.person||"", location: d.location||d.document||"", before, after, date: d.date ? new Date(d.date).toISOString() : new Date().toISOString() });
+  state.audit.unshift({ id: uid(), date: new Date().toISOString(), user: "Administrator", action: type, detail: `${mat.name}: ${qty}` });
+  await replaceAllIDB(state); form.reset(); await refreshData(); toast("Amal saqlandi", "success");
+}
+
+$("#incomingForm").onsubmit = e => { e.preventDefault(); handleTx("in", e.target); };
+$("#outgoingForm").onsubmit = e => { e.preventDefault(); handleTx("out", e.target); };
+$("#addMaterialBtn").onclick = () => window.editMat(null);
+$("#inventorySearch").oninput = $("#categoryFilter").onchange = $("#stockFilter").onchange = $("#historyType").onchange = renderAll;
+
+$$(".nav-btn[data-page]").forEach(btn => btn.onclick = () => {
+  $$(".nav-btn[data-page]").forEach(b=>b.classList.remove("active")); btn.classList.add("active");
+  $$(".section").forEach(s=>s.classList.remove("active")); $(`#page-${btn.dataset.page}`).classList.add("active");
+  $("#pageTitle").textContent = btn.textContent.trim(); $("#sidebar").classList.remove("mobile-open");
+});
+$("#mobileMenu").onclick = () => $("#sidebar").classList.toggle("mobile-open");
+$("#headerIncoming").onclick = () => $(`[data-page="incoming"]`).click();
+$$("[data-action]").forEach(b => b.onclick = () => b.dataset.action==="material" ? window.editMat(null) : $(`[data-page="${b.dataset.action}"]`).click());
+$("#saveExcelBtn").onclick = saveExcelAlways;
+$("#backupExcelBtn").onclick = saveExcelAlways;
+$("#exportJson").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "qarshi-city-backup.json"; a.click();
+};
+$("#headerBackup").onclick = () => $("#exportJson").click();
+$("#printReport").onclick = () => window.print();
+$("#clearAudit").onclick = async () => { state.audit = []; await replaceAllIDB(state); await refreshData(); };
+
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault();
+  if ($("#loginUser").value.trim()==="admin12345" && $("#loginPass").value.trim()==="qarshicity") {
+    localStorage.setItem("qc_session", "1");
+    $("#loginScreen").classList.add("hidden"); $("#appShell").classList.remove("hidden");
+    await cloudPull(true);
+    if (!syncTimer) syncTimer = setInterval(() => cloudPull(false), 8000);
+  } else $("#loginError").textContent = "Login yoki parol noto'g'ri.";
+};
+$("#logoutBtn").onclick = () => { localStorage.removeItem("qc_session"); location.reload(); };
+
+setInterval(() => { $("#liveClock").textContent = new Date().toLocaleTimeString("uz-UZ"); }, 1000);
+
+(async function init(){
+  await openDB();
+  renderLastExcelInfo();
+  state.materials = await getAllIDB("materials");
+  state.transactions = await getAllIDB("transactions");
+  state.audit = await getAllIDB("audit");
+  if (!state.materials.length) {
+    state.materials = [
+      { id: "m-cement", name: "Sement M400", category: "Qurilish", unit: "qop", stock: 86, min: 30, pendingQty: 40 },
+      { id: "m-rebar", name: "Armatura 12mm", category: "Metall", unit: "metr", stock: 245, min: 100, pendingQty: 500 }
+    ];
+    await replaceAllIDB(state);
+  }
+  renderAll();
+  if (localStorage.getItem("qc_session")==="1") {
+    $("#loginScreen").classList.add("hidden"); $("#appShell").classList.remove("hidden");
+    await cloudPull(true);
+    syncTimer = setInterval(() => cloudPull(false), 8000);
+  }
+})();
+</script>
+</body>
+</html>
